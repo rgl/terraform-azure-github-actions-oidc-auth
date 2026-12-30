@@ -7,11 +7,11 @@ permissions:
   id-token: write
 jobs:
   build-with-azure-cli:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Azure login
-        uses: azure/login@v2 # see https://github.com/Azure/login
+        uses: azure/login@v3 # see https://github.com/Azure/login
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
@@ -28,14 +28,15 @@ jobs:
           az account show # get the subscription details.
           az group list   # get the resource groups list.
   build-with-curl:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Get Azure GitHub Actions OIDC ID Token
         id: get_github_id_token
         run: |
           set -euo pipefail
-          # see https://docs.github.com/en/actions/deployment/security-hardening-your-deployments/about-security-hardening-with-openid-connect#updating-your-actions-for-oidc
+          # see https://docs.github.com/en/actions/concepts/security/openid-connect
+          # see https://docs.github.com/en/actions/reference/security/oidc
           GITHUB_ID_TOKEN=$(
             curl \
               --silent \

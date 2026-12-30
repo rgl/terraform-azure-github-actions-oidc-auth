@@ -1,17 +1,17 @@
 terraform {
-  required_version = "1.11.3"
+  required_version = "1.17.3"
   required_providers {
     # see https://registry.terraform.io/providers/hashicorp/azurerm
     # see https://github.com/hashicorp/terraform-provider-azurerm
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = "4.25.0"
+      version = "5.16.0"
     }
     # see https://registry.terraform.io/providers/integrations/github
     # see https://github.com/integrations/terraform-provider-github
     github = {
       source  = "integrations/github"
-      version = "6.6.0"
+      version = "6.13.0"
     }
   }
 }
@@ -81,22 +81,20 @@ resource "azurerm_user_assigned_identity" "github" {
 
 # see https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/federated_identity_credential
 resource "azurerm_federated_identity_credential" "github_main_branch" {
-  name                = "${local.identity_name}-main"
-  resource_group_name = azurerm_resource_group.github.name
-  parent_id           = azurerm_user_assigned_identity.github.id
-  audience            = ["api://AzureADTokenExchange"]
-  issuer              = "https://token.actions.githubusercontent.com"
-  subject             = "repo:${local.github_owner}/${local.github_repo}:ref:refs/heads/main"
+  name                      = "${local.identity_name}-main"
+  user_assigned_identity_id = azurerm_user_assigned_identity.github.id
+  audience                  = ["api://AzureADTokenExchange"]
+  issuer                    = "https://token.actions.githubusercontent.com"
+  subject                   = "repo:${local.github_owner}/${local.github_repo}:ref:refs/heads/main"
 }
 
 # see https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/federated_identity_credential
 resource "azurerm_federated_identity_credential" "github_wip_branch" {
-  name                = "${local.identity_name}-wip"
-  resource_group_name = azurerm_resource_group.github.name
-  parent_id           = azurerm_user_assigned_identity.github.id
-  audience            = ["api://AzureADTokenExchange"]
-  issuer              = "https://token.actions.githubusercontent.com"
-  subject             = "repo:${local.github_owner}/${local.github_repo}:ref:refs/heads/wip"
+  name                      = "${local.identity_name}-wip"
+  user_assigned_identity_id = azurerm_user_assigned_identity.github.id
+  audience                  = ["api://AzureADTokenExchange"]
+  issuer                    = "https://token.actions.githubusercontent.com"
+  subject                   = "repo:${local.github_owner}/${local.github_repo}:ref:refs/heads/wip"
 }
 
 # see https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/role_assignment

@@ -1,19 +1,20 @@
-# syntax=docker.io/docker/dockerfile:1.14
+# syntax=docker.io/docker/dockerfile:1.29
 
 # see https://github.com/Azure/azure-cli/releases
 # renovate: datasource=github-releases depName=Azure/azure-cli extractVersion=azure-cli-(?<version>.+)
-ARG AZURE_CLI_VERSION='2.70.0'
+ARG AZURE_CLI_VERSION='2.94.1'
 
 # see https://github.com/cli/cli/releases
 # renovate: datasource=github-releases depName=cli/cli
-ARG GITHUB_CLI_VERSION='2.69.0'
+ARG GITHUB_CLI_VERSION='2.108.0'
 
 # see https://github.com/hashicorp/terraform/releases
 # renovate: datasource=github-releases depName=hashicorp/terraform
-ARG TERRAFORM_VERSION='1.11.3'
+ARG TERRAFORM_VERSION='1.17.3'
 
+# see https://github.com/devcontainers/images/blob/main/src/base-debian/manifest.json
 # see https://github.com/devcontainers/images/tree/main/src/base-debian/history
-FROM mcr.microsoft.com/devcontainers/base:1.0.20-bookworm
+FROM mcr.microsoft.com/devcontainers/base:2.2.7-bookworm
 
 RUN <<'EOF'
 #!/usr/bin/bash
@@ -32,7 +33,7 @@ apt-get -y install --no-install-recommends \
 apt-get clean
 rm -rf /var/lib/apt/lists/*
 activate-global-python-argcomplete
-python3 -m venv /opt/venv
+python3 -m venv --system-site-packages /opt/venv
 EOF
 ENV PATH="/opt/venv/bin:$PATH"
 
@@ -66,7 +67,7 @@ apt-get update
 apt-get install -y "gh=$GITHUB_CLI_VERSION"
 apt-get clean
 rm -rf /var/lib/apt/lists/*
-az --version
+gh --version
 EOF
 
 ARG TERRAFORM_VERSION
